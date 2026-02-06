@@ -1,10 +1,53 @@
-import { useState } from 'react';
-import { ShoppingBag, Menu, X, Heart, Calendar, Clock, Truck, Handshake, CreditCard, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ShoppingBag, Menu, X, Heart, Clock, Truck, Handshake, CreditCard, RotateCcw } from 'lucide-react';
 
 function App() {
   const [heroImage, setHeroImage] = useState('/hero1.png');
   const [heroIndex, setHeroIndex] = useState(1);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const revealSections = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal-section]'));
+
+    // Fallback: if IO isn't available, just show everything.
+    if (!('IntersectionObserver' in window)) {
+      revealSections.forEach((el) => el.setAttribute('data-revealed', 'true'));
+      return;
+    }
+
+    const textSelector = 'h1,h2,h3,h4,h5,h6,p,span,a,li,button,small,label';
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+
+          const section = entry.target as HTMLElement;
+          if (section.dataset.revealed === 'true') {
+            observer.unobserve(section);
+            continue;
+          }
+
+          // Stagger text reveal by setting CSS var per element.
+          const items = Array.from(section.querySelectorAll<HTMLElement>(textSelector));
+          items.forEach((node, idx) => {
+            const delayMs = Math.min(idx * 45, 700);
+            node.style.setProperty('--reveal-delay', `${delayMs}ms`);
+          });
+
+          section.setAttribute('data-revealed', 'true');
+          observer.unobserve(section);
+        }
+      },
+      {
+        threshold: 0.18,
+        rootMargin: '0px 0px -10% 0px',
+      }
+    );
+
+    revealSections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const handleImageHover = (image: string, index: number) => {
     setHeroImage(image);
@@ -74,7 +117,7 @@ function App() {
         )}
       </nav>
 
-      <div className="relative h-screen pt-[80px] sm:pt-[90px] md:pt-[100.8px]">
+      <div data-reveal-section className="relative h-screen pt-[80px] sm:pt-[90px] md:pt-[100.8px]">
         <div className="absolute inset-0">
           <img
             src={heroImage}
@@ -85,7 +128,7 @@ function App() {
 
         <div className="relative h-full px-4 sm:px-6 md:pl-8 flex flex-col justify-between md:justify-end pb-24 sm:pb-28 md:pb-12 pt-12 sm:pt-16 md:pt-20">
           <div className="max-w-xl mt-auto md:mt-0 md:mb-8">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[64px] font-light text-white leading-[0.95] tracking-tight mb-4 sm:mb-6">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[72px] text-white leading-[0.95] tracking-tight mb-4 sm:mb-6 ">
               Bold Layers, <br/>Confident Looks.
             </h1>
           </div>
@@ -132,8 +175,8 @@ function App() {
               </div>
             </div>
 
-            <div className="flex flex-col items-center md:absolute md:left-1/2 md:bottom-0 md:-translate-x-1/2 gap-3 sm:gap-4 md:gap-6">
-              <p className="text-xs sm:text-sm md:text-[13.6px] text-white/90 leading-relaxed text-center px-4">
+            <div className="flex flex-col items-left md:absolute md:left-1/2 md:bottom-0 md:-translate-x-1/2 gap-3 sm:gap-4 md:gap-6">
+              <p className="text-xs sm:text-sm md:text-[13.6px] text-white/90 leading-relaxed text-left">
                 Layer up with confidence and<br className="hidden sm:inline" />
                 <span className="sm:hidden"> </span>stylish all season
               </p>
@@ -145,7 +188,7 @@ function App() {
         </div>
       </div>
 
-      <section className="bg-white px-6 py-16">
+      <section data-reveal-section className="bg-white px-6 py-16">
         <div className="max-w-[1400px] mx-auto">
           <div className="bg-[#f5f5f5] rounded-lg px-6 py-3 flex items-center justify-between mb-6 max-w-xl mx-auto">
             <h2 className="text-lg font-semibold text-gray-900">Best Sellers</h2>
@@ -155,38 +198,44 @@ function App() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {[
+            {([
               {
                 name: 'Véon Mariner Knit Sweater',
                 price: '$120.00 USD',
-                image: '/dress1.png'
+                image: '/i1.jpg',
+                hoverImage: '/i1hover.jpg'
               },
               {
                 name: 'Noir Poplin Blouse',
                 price: '$199.00 USD',
-                image: '/dress2.png'
+                image: '/i2.jpg',
+                hoverImage: '/i2hover.jpg'
               },
               {
                 name: 'Axis Oblique Cardigan',
                 price: '$220.00 USD',
-                image: '/dress3.png'
+                image: '/i3.jpg',
+                hoverImage: '/i3hover.jpg'
               },
               {
                 name: 'Véon Scarlet Belted Dress',
                 price: '$499.00 USD',
-                image: '/dress4.png'
+                image: '/dress4.png',
+                hoverImage: '/i4hover.avif'
               },
               {
                 name: 'Drift Oversized Hooded Jacket',
                 price: '$340.00 USD',
-                image: '/dress5.png'
+                image: '/dress5.png',
+                hoverImage: '/i5hover.avif'
               },
               {
                 name: 'Véon Statement Slogan T-Shirt',
                 price: '$99.00 USD',
-                image: '/dress6.png'
+                image: '/dress6.png',
+                hoverImage: '/sloganhover.avif'
               }
-            ].map((product, index) => (
+            ] as Array<{ name: string; price: string; image: string; hoverImage?: string }>).map((product, index) => (
               <div key={index} className="group">
                 <div className="relative bg-[#f5f5f5] rounded-lg overflow-hidden mb-4 aspect-[3/4]">
                   <span className="absolute top-4 left-4 bg-[#dc2626] text-white text-[11px] font-medium px-3 py-1.5 rounded-md z-10">
@@ -198,11 +247,22 @@ function App() {
                   </button>
 
                   <div className="w-full h-full flex items-center justify-center p-12">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <div className="relative w-full h-full">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="absolute inset-0 w-full h-full object-contain opacity-100 transition-all duration-200 ease-out group-hover:opacity-0 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:transform-none"
+                        draggable={false}
+                      />
+                      {product.hoverImage ? (
+                        <img
+                          src={product.hoverImage}
+                          alt={product.name}
+                          className="absolute inset-0 w-full h-full object-contain opacity-0 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
+                          draggable={false}
+                        />
+                      ) : null}
+                    </div>
                   </div>
                 </div>
 
@@ -218,7 +278,7 @@ function App() {
         </div>
       </section>
 
-      <section className="relative h-screen w-full overflow-hidden">
+      <section data-reveal-section className="relative h-screen w-full overflow-hidden">
         <div className="absolute inset-0">
           <img
             src="/image1.jpeg"
@@ -230,10 +290,10 @@ function App() {
 
         <div className="relative h-full flex items-center justify-center px-6">
           <div className="text-center max-w-3xl">
-            <h2 className="text-5xl sm:text-6xl md:text-7xl font-light text-white mb-6 leading-tight">
+            <h2 className="text-2xl sm:text-2xl md:text-3xl tracking-tighter text-white mb-2 leading-tight font-medium">
               Our Story, Your Style
             </h2>
-            <p className="text-base sm:text-lg text-white/90 mb-8 leading-relaxed max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg text-white/90 mb-2 leading-relaxed max-w-2xl mx-auto font-light">
               Crafting timeless fashion with quality, innovation, and<br />
               sophistication at the core
             </p>
@@ -244,7 +304,7 @@ function App() {
         </div>
       </section>
 
-      <section className="bg-white px-6 py-16">
+      <section data-reveal-section className="bg-white px-6 py-16">
         <div className="max-w-[1400px] mx-auto">
           <div className="bg-[#f5f5f5] rounded-lg px-6 py-3 flex items-center justify-between mb-6 max-w-xl mx-auto">
             <h2 className="text-lg font-semibold text-gray-900">New in</h2>
@@ -254,38 +314,45 @@ function App() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {[
+            {([
               {
                 name: 'Véon Essential T-Shirt',
                 price: '$60.00 USD',
-                image: '/new1.png'
+                image: '/new1.png',
+                hoverImage:'/new1.png'
+
               },
               {
                 name: 'Véon Checkered Zip Shirt',
                 price: '$170.00 USD',
                 image: '/new2.png'
+                , hoverImage:'/new2hover.avif'
               },
               {
                 name: 'Oblique Hooded Jacket',
                 price: '$280.00 USD',
-                image: '/new3.png'
+                image: '/new3.png',
+                hoverImage:'/new3hover.webp'
               },
               {
                 name: 'Véon Statement Slogan T-Shirt',
                 price: '$99.00 USD',
-                image: '/new4.png'
+                image: '/new4.png',
+                hoverImage:'/sloganhover.avif'
               },
               {
                 name: 'Véon Icon Track Pants',
                 price: '$99.00 USD',
-                image: '/new5.png'
+                image: '/new5.png',
+                hoverImage:'/new5hover.avif'
               },
               {
                 name: 'Drift Oversized Hooded Jacket',
                 price: '$340.00 USD',
-                image: '/new6.png'
+                image: '/new6.png',
+                hoverImage:'/i5hover.avif'
               }
-            ].map((product, index) => (
+            ] as Array<{ name: string; price: string; image: string; hoverImage?: string }>).map((product, index) => (
               <div key={index} className="group">
                 <div className="relative bg-[#f5f5f5] rounded-lg overflow-hidden mb-4 aspect-[3/4]">
                   <button className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center bg-white rounded-full transition-all duration-200 hover:scale-110 z-10">
@@ -293,11 +360,22 @@ function App() {
                   </button>
 
                   <div className="w-full h-full flex items-center justify-center p-12">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
-                    />
+                    <div className="relative w-full h-full">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="absolute inset-0 w-full h-full object-contain opacity-100 transition-all duration-200 ease-out group-hover:opacity-0 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:transform-none"
+                        draggable={false}
+                      />
+                      {product.hoverImage ? (
+                        <img
+                          src={product.hoverImage}
+                          alt={product.name}
+                          className="absolute inset-0 w-full h-full object-contain opacity-0 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
+                          draggable={false}
+                        />
+                      ) : null}
+                    </div>
                   </div>
                 </div>
 
@@ -313,18 +391,18 @@ function App() {
         </div>
       </section>
 
-      <section className="bg-white px-6 py-16">
+      <section data-reveal-section className="bg-white px-6 py-16">
         <div className="max-w-[1400px] mx-auto space-y-3">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            <div className="bg-[#e5e3df] rounded-xl p-12 flex flex-col justify-center min-h-[750px]">
+            <div className="bg-[#e5e3df] rounded-xl p-12 flex flex-col justify-center items-center min-h-[750px]">
               <p className="text-xs text-gray-500 mb-3 tracking-wide">New in Dresses</p>
-              <h2 className="text-4xl md:text-5xl font-normal text-gray-900 mb-4 leading-tight">
+              <h2 className="text-4xl md:text-5xl font-normal text-gray-900 mb-4 leading-tight font-semibold tracking-tight">
                 Elevate Your Style
               </h2>
-              <p className="text-sm text-gray-600 mb-8 leading-relaxed max-w-md">
+              <p className="text-lg text-gray-600 mb-8 leading-relaxed max-w-md text-center font-light ">
                 Discover sophisticated silhouettes and luxurious fabrics, designed for timeless style
               </p>
-              <button className="bg-gray-300/60 hover:bg-gray-300/80 text-gray-900 font-medium text-sm px-6 py-3 rounded-lg transition-all w-fit">
+              <button className="bg-gray-300/60 hover:bg-gray-300/80 text-gray-900 font-medium text-sm px-6 py-4 rounded-lg transition-all w-fit">
                 Discover Collection
               </button>
             </div>
@@ -347,15 +425,15 @@ function App() {
               />
             </div>
 
-            <div className="bg-[#e5e3df] rounded-xl p-12 flex flex-col justify-center min-h-[750px]">
-              <p className="text-xs text-gray-500 mb-3 tracking-wide">New in T-Shirts</p>
-              <h2 className="text-4xl md:text-5xl font-normal text-gray-900 mb-4 leading-tight">
-                Redefine Casual Comfort
+            <div className="bg-[#e5e3df] rounded-xl p-12 flex flex-col justify-center items-center min-h-[750px]">
+              <p className="text-xs text-gray-500 mb-3 tracking-wide">New in Tshirts</p>
+              <h2 className="text-4xl md:text-5xl font-normal text-gray-900 mb-4 leading-tight font-semibold tracking-tight">
+               Redfine Casual Comfort
               </h2>
-              <p className="text-sm text-gray-600 mb-8 leading-relaxed max-w-md">
-                Experience premium fabrics and modern fits, designed for effortless everyday style
+              <p className="text-lg text-gray-600 mb-8 leading-relaxed max-w-md text-center font-light ">
+              Experience premium fabrics and modern fits, designed for effortless everyday style
               </p>
-              <button className="bg-gray-300/60 hover:bg-gray-300/80 text-gray-900 font-medium text-sm px-6 py-3 rounded-lg transition-all w-fit">
+              <button className="bg-gray-300/60 hover:bg-gray-300/80 text-gray-900 font-medium text-sm px-6 py-4 rounded-lg transition-all w-fit">
                 Discover Collection
               </button>
             </div>
@@ -363,7 +441,7 @@ function App() {
         </div>
       </section>
 
-      <section className="bg-white px-6 py-20">
+      <section data-reveal-section className="bg-white px-6 py-20">
         <div className="max-w-[1400px] mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-normal text-gray-900 mb-4">
@@ -409,7 +487,7 @@ function App() {
               }
             ].map((testimonial, index) => (
               <div key={index} className="bg-[#f5f5f5] rounded-xl p-8 flex flex-col">
-                <p className="text-[13px] text-gray-700 leading-relaxed mb-8 flex-grow text-center">
+                <p className="text-[13px] text-gray-700 leading-relaxed mb-8 flex-grow text-center text-base font-light">
                   {testimonial.quote}
                 </p>
                 <div className="flex flex-col items-center gap-3">
@@ -428,13 +506,13 @@ function App() {
         </div>
       </section>
 
-      <section className="bg-white px-6 py-20">
+      <section data-reveal-section className="bg-white px-6 py-20">
         <div className="max-w-[1400px] mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-normal text-gray-900 mb-3">
+            <h2 className="text-4xl md:text-5xl  text-gray-900 mb-3 font-semibold ">
               The Véon Edit Fashion Style
             </h2>
-            <p className="text-sm text-gray-500 mb-8">
+            <p className=" text-gray-500 mb-4 text-lg font-light">
               Your go-to destination for trends, tips, and<br />
               timeless style inspiration
             </p>
@@ -453,15 +531,12 @@ function App() {
             </div>
 
             <div className="bg-white rounded-xl p-8 md:p-12 flex flex-col justify-center">
-              <p className="text-xs text-gray-500 mb-3 tracking-wide">Fashion Tips</p>
-              <h3 className="text-3xl md:text-4xl font-normal text-gray-900 mb-8 leading-tight">
-                Dressing for Your Body Type: Find the Perfect Fit with Véon
+              <p className="text-base text-gray-500 mb-3 tracking-wide">Fashion Tips</p>
+              <h3 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-8 leading-tight ">
+                Dressing for Your Body<br /> Type: Find the Perfect <br /> Fit with Véon
               </h3>
               <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 text-xs text-gray-600">
-                  <Calendar className="w-4 h-4" />
-                  <span>3/20/25</span>
-                </div>
+                
                 <div className="flex items-center gap-2 text-xs text-gray-600">
                   <Clock className="w-4 h-4" />
                   <span>7min</span>
@@ -481,14 +556,11 @@ function App() {
               </div>
               <div className="p-6">
                 <p className="text-xs text-gray-500 mb-3 tracking-wide">Style Guide</p>
-                <h4 className="text-xl font-normal text-gray-900 mb-6 leading-tight">
+                <h4 className="text-2xl font-normal text-gray-900 mb-6 leading-tight font-semibold tracking-tight">
                   How to Master the Art of Multi-Seasonal Dressing
                 </h4>
                 <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-100 px-3 py-1.5 rounded-lg">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>3/28/25</span>
-                  </div>
+                 
                   <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-100 px-3 py-1.5 rounded-lg">
                     <Clock className="w-3.5 h-3.5" />
                     <span>7min</span>
@@ -507,14 +579,11 @@ function App() {
               </div>
               <div className="p-6">
                 <p className="text-xs text-gray-500 mb-3 tracking-wide">Brand Stories</p>
-                <h4 className="text-xl font-normal text-gray-900 mb-6 leading-tight">
+                <h4 className="text-2xl font-normal text-gray-900 mb-6 leading-tight font-semibold tracking-tight">
                   The Human Touch Behind Every Veon Piece
                 </h4>
                 <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-100 px-3 py-1.5 rounded-lg">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>3/28/25</span>
-                  </div>
+                 
                   <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-100 px-3 py-1.5 rounded-lg">
                     <Clock className="w-3.5 h-3.5" />
                     <span>8min</span>
@@ -533,14 +602,11 @@ function App() {
               </div>
               <div className="p-6">
                 <p className="text-xs text-gray-500 mb-3 tracking-wide">Brand Stories</p>
-                <h4 className="text-xl font-normal text-gray-900 mb-6 leading-tight">
+                <h4 className="text-2xl font-normal text-gray-900 mb-6 leading-tight font-semibold tracking-tight">
                   Why We Chose the Name Veon: Story Behind Brand
                 </h4>
                 <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-100 px-3 py-1.5 rounded-lg">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>3/22/25</span>
-                  </div>
+                 
                   <div className="flex items-center gap-2 text-xs text-gray-600 bg-gray-100 px-3 py-1.5 rounded-lg">
                     <Clock className="w-3.5 h-3.5" />
                     <span>5min</span>
@@ -552,13 +618,13 @@ function App() {
         </div>
       </section>
 
-      <section className="bg-white px-6 py-20">
+      <section data-reveal-section className="bg-white px-6 py-20">
         <div className="max-w-[1400px] mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-normal text-gray-900 mb-3">
+            <h2 className="text-4xl md:text-5xl font-normal text-gray-900 mb-3 font-semibold tracking-tight">
               Why Shop with Véon
             </h2>
-            <p className="text-sm text-gray-500">
+            <p className="text-lg text-gray-500">
               Enjoy exclusive benefits designed for a<br />
               seamless shopping experience
             </p>
@@ -569,10 +635,10 @@ function App() {
               <div className="mb-6">
                 <Truck className="w-12 h-12 text-gray-900" strokeWidth={1.5} />
               </div>
-              <h3 className="text-xl font-normal text-gray-900 mb-3">
+              <h3 className="text-xl font-normal text-gray-900 mb-3 font-semibold tracking-tight">
                 Free Shipping
               </h3>
-              <p className="text-sm text-gray-600 leading-relaxed">
+              <p className="text-base text-gray-600 leading-relaxed">
                 Get your sunglasses in 4-7<br />
                 business days.
               </p>
@@ -582,10 +648,10 @@ function App() {
               <div className="mb-6">
                 <Handshake className="w-12 h-12 text-gray-900" strokeWidth={1.5} />
               </div>
-              <h3 className="text-xl font-normal text-gray-900 mb-3">
+              <h3 className="text-xl font-normal text-gray-900 mb-3 font-semibold tracking-tight">
                 Here to help
               </h3>
-              <p className="text-sm text-gray-600 leading-relaxed">
+              <p className="text-base text-gray-600 leading-relaxed">
                 Customer service is available<br />
                 Monday through Friday.
               </p>
@@ -595,10 +661,10 @@ function App() {
               <div className="mb-6">
                 <CreditCard className="w-12 h-12 text-gray-900" strokeWidth={1.5} />
               </div>
-              <h3 className="text-xl font-normal text-gray-900 mb-3">
+              <h3 className="text-xl font-normal text-gray-900 mb-3 font-semibold tracking-tight">
                 Secure Payment
               </h3>
-              <p className="text-sm text-gray-600 leading-relaxed">
+              <p className="text-base text-gray-600 leading-relaxed">
                 We keep your payment<br />
                 information safe.
               </p>
@@ -608,10 +674,10 @@ function App() {
               <div className="mb-6">
                 <RotateCcw className="w-12 h-12 text-gray-900" strokeWidth={1.5} />
               </div>
-              <h3 className="text-xl font-normal text-gray-900 mb-3">
+              <h3 className="text-xl font-normal text-gray-900 mb-3 font-semibold tracking-tight">
                 10-Days Return Policy
               </h3>
-              <p className="text-sm text-gray-600 leading-relaxed">
+              <p className="text-base text-gray-600 leading-relaxed">
                 We think you'll love it. If you don't,<br />
                 let us know!
               </p>
@@ -620,11 +686,11 @@ function App() {
         </div>
       </section>
 
-      <section className="bg-[#f5f5f5] px-6 py-20">
+      <section data-reveal-section className="bg-[#f5f5f5] px-6 py-20">
         <div className="max-w-[1600px] mx-auto">
           <div className="text-center mb-12">
             <p className="text-sm text-gray-400 mb-2">Instagram</p>
-            <h2 className="text-5xl md:text-6xl font-normal text-gray-900">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
               @veonshop
             </h2>
           </div>
@@ -633,7 +699,7 @@ function App() {
             <div className="flex gap-4 animate-scroll-right">
               {[...Array(2)].map((_, setIndex) => (
                 <div key={setIndex} className="flex gap-4 flex-shrink-0">
-                  <div className="w-72 h-96 rounded-2xl overflow-hidden flex-shrink-0">
+                  <div className="w-72 h-108 rounded-2xl overflow-hidden flex-shrink-0">
                     <img
                       src="/insta1.png"
                       alt="Fashion look 1"
@@ -647,7 +713,7 @@ function App() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="w-72 h-96 rounded-2xl overflow-hidden flex-shrink-0">
+                  <div className="w-72 h-72 rounded-2xl overflow-hidden flex-shrink-0">
                     <img
                       src="/insta3.png"
                       alt="Fashion look 3"
@@ -661,14 +727,14 @@ function App() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="w-72 h-96 rounded-2xl overflow-hidden flex-shrink-0">
+                  <div className="w-72 h-82 rounded-2xl overflow-hidden flex-shrink-0">
                     <img
                       src="/insta5.png"
                       alt="Fashion look 5"
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="w-72 h-96 rounded-2xl overflow-hidden flex-shrink-0">
+                  <div className="w-72 h-72 rounded-2xl overflow-hidden flex-shrink-0">
                     <img
                       src="/insta6.png"
                       alt="Fashion look 6"
@@ -689,7 +755,7 @@ function App() {
         </div>
       </section>
 
-      <footer className="bg-[#1a1a1a] text-white px-6 py-16">
+      <footer data-reveal-section className="bg-[#1a1a1a] text-white px-6 py-16">
         <div className="max-w-[1400px] mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
             <div>
